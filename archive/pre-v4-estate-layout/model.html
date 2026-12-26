@@ -1,0 +1,541 @@
+<!doctype html><meta charset=utf-8><title>霜冠秘苑 · 错落天际线与生活功能庄园 3D 轴测白盒模型</title>
+<style>body{margin:0;background:#e2e3e5;font:13px/1.7 'Microsoft YaHei',sans-serif;color:white}canvas{display:block;width:100vw;height:100vh;touch-action:none}aside{position:absolute;top:18px;background:#182026e8;padding:14px;border-radius:9px;box-shadow:0 4px 20px #0002}b{font-size:16px}small{color:#bdcbbb}button{display:block;background:none;border:0;color:#eee;text-align:left;width:100%;padding:7px;border-radius:4px;cursor:pointer}button:hover,button.on{background:#547068}hr{border:0;border-top:1px solid #ffffff25}input{vertical-align:middle;width:90px}@media(max-width:700px){aside{zoom:.72}}</style>
+<canvas></canvas><aside style="left:16px"><b>霜冠秘苑</b>　<small>错落天际线与生活功能庄园</small><hr><div id="zones"></div><hr><label><input type=checkbox style="width:auto" id="island" checked>自然湖岛与园林基底</label><button id="solo">单区孤立</button><button id="cut">揭顶剖视</button></aside>
+<aside style="right:16px"><small>VIEW　/　审阅机位</small><div id="views"></div><hr><button id="proj">正交轴测 ⇄ 透视</button>墨线 <input id="ink" type="range" min="15" max="100" value="77"><br><small>拖动旋转 · 右键平移<br>滚轮缩放 · H 隐藏 · S 导图</small></aside>
+<script>
+const c=document.querySelector('canvas'),gl=c.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true}),P=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(P,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 a;layout(location=1) in vec3 rgb;
+uniform vec3 origin,right,up,eye;uniform vec4 lens;out vec3 col;out vec3 world;
+void main(){vec3 p=a-origin;float z=dot(eye,p);float w=1.-lens.z*z;
+gl_Position=vec4(dot(right,p)*lens.x,dot(up,p)*lens.y,lens.z>0.?w*1.002-.012:-z/250.,w);col=rgb;world=a;}`)
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 col;in vec3 world;uniform bool expose;uniform float alpha;out vec4 frag;
+void main(){if(expose && world.x>34.85 && world.z> -11. && world.z<7. && world.y> -0.05 && world.y<0.32)discard;frag=vec4(col,alpha);}`)
+gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+const {sin:S,cos:C,PI:p,hypot:H}=Math,T=2*p,B=0x8f554c,D=0x673c38,L=0xd4caba,M=0xaaa49b,G=0x819c87,F=0xb7c9b0,U=0xa9bfc9,A=0x626873,K=0x373d46,I=0x232d30,R=0xbb5940,Y=0xb9925a
+let faces=[],lines=[],zone=0,section=false,focus=0,only=false,cam,goal,pers=false
+const each=(n,f)=>{for(let i=0;i<n;i++)f(i,i*T/n)},sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],unit=a=>a.map(v=>v/(H(...a)||1))
+function vertex(arr,q,color,f){let rgb=[16,8,0].map(n=>((color>>n)&255)*f/255);if(focus&&zone!==focus)rgb=rgb.map(v=>v*.32+.59);arr.push(q[0],q[1]+lift,q[2],...rgb)}
+function line(a,b){for(let q of [a,b])vertex(lines,q,focus&&focus!==zone?0xaaaeb2:0x16191e,1)}
+function face(q,col,edge=true){let [x,y,z]=unit(cross(sub(q[1],q[0]),sub(q[2],q[0]))),f=.78+.24*Math.abs(y)+.12*x+.05*z
+for(let i=2;i<q.length;i++)for(let a of [q[0],q[i-1],q[i]])vertex(faces,a,col,f)
+if(edge)q.forEach((a,i)=>line(a,q[(i+1)%q.length]))}
+function loft(a,b,col,cap=true,edge=true){a.forEach((v,i)=>{let j=(i+1)%a.length;face([v,a[j],b[j],b[i]],col,edge)});if(cap){face(b,col,edge);face([...a].reverse(),col,edge)}}
+function box(x,z,w,d,y,h,col,t=0,W=w,E=d,edge=true){
+let ring=(w,d,y)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([a,b])=>[x+(a*w*C(t)+b*d*S(t))/2,y,z+(b*d*C(t)-a*w*S(t))/2])
+loft(ring(w,d,y),ring(W,E,y+h),col,true,edge)}
+function ring(x,z,r,y,n){return Array.from({length:n},(_,i)=>[x+r*S(i*T/n),y,z+r*C(i*T/n)])}
+function cyl(x,z,r,y,h,col,s=r,n=20,cap=true,edge=true){loft(ring(x,z,r,y,n),ring(x,z,s,y+h,n),col,cap,edge)}
+function rod(a,b,r,col,n=8,edge=false){let v=unit(sub(b,a)),u=unit(cross(v,Math.abs(v[1])>.9?[1,0,0]:[0,1,0])),w=cross(v,u),end=q=>Array.from({length:n},(_,i)=>q.map((x,j)=>x+r*(u[j]*C(i*T/n)+w[j]*S(i*T/n))));loft(end(a),end(b),col,true,edge)}
+function dome(x,z,r,y,h,col,n=16,m=5){each(m,i=>{let a=i*p/2/m,b=a+p/2/m;cyl(x,z,r*C(a),y+h*S(a),h*(S(b)-S(a)),col,r*C(b),n,false)})}
+function pin(x,z,y,h=2){cyl(x,z,.23,y,h*.23,Y,.23,8);cyl(x,z,.32,y+h*.23,h*.77,I,.025,8)}
+function frame(x,z,t){return (a,y,b=0)=>[x+a*C(t)+b*S(t),y,z-a*S(t)+b*C(t)]}
+// Semicircular panels and open masonry spandrels
+function arch(x,z,t,w,y,h,col,depth=0,top=0,border=L){
+let q=frame(x,z,t),r=w/2,k=y+h-r,arc=(a,d=0)=>q(-r*C(a),k+r*S(a),d)
+if(!depth)face([q(-r,y),q(r,y),q(r,k),q(-r,k)],col,false)
+each(12,i=>{let a=i*p/12,b=a+p/12,l=arc(a),u=arc(b)
+if(depth){let j=arc(a,-depth),v=arc(b,-depth),up=a=>[a[0],top,a[2]]
+face([l,u,up(u),up(l)],col,false);face([v,j,up(j),up(v)],col,false);face([l,j,v,u],M,false);line(j,v)}
+else face([q(0,k),u,l],col,false)
+line(l,u);if(border)rod(l,u,.105,border,5)})
+for(let s of [-r,r]){if(border)rod(q(s,y),q(s,k),.1,border,5);line(q(s,y),q(s,k))}
+return q}
+function rail(x,z,t,len,y,col=L){let q=frame(x,z,t),n=Math.ceil(len/1.55)
+box(x,z,len,.33,y+.87,.2,col,t)
+each(n+1,i=>{let [a,,b]=q(len*(i/n-.5),y);if(i%3===0||i===n)box(a,b,.48,.48,y,1.18,col,t);else{cyl(a,b,.18,y,.53,col,.105,6,true,false);cyl(a,b,.105,y+.53,.34,col,.19,6,true,false)}})}
+function span(a,b,cb){let [x,z]=a,[u,v]=b;cb((x+u)/2,(z+v)/2,Math.atan2(z-v,u-x),H(u-x,v-z))}
+function land(path,y,top,col=M,detail=true){
+let pts=path.map(([x,z])=>[x,top,z])
+// ear clipping
+let ids=pts.map((_,i)=>i),turn=(a,b,c)=>cross(sub(pts[b],pts[a]),sub(pts[c],pts[a]))[1]
+if(path.reduce((s,[x,z],i)=>s+x*path[(i+1)%path.length][1]-z*path[(i+1)%path.length][0],0)>0)ids.reverse()
+while(ids.length>2){let n=ids.length,j=ids.findIndex((b,i)=>{let a=ids[(i+n-1)%n],c=ids[(i+1)%n];return turn(a,b,c)>0&&!ids.some(k=>![a,b,c].includes(k)&&turn(a,b,k)>=0&&turn(b,c,k)>=0&&turn(c,a,k)>=0)})
+if(j<0)throw Error('岸线');face([pts[ids[(j+n-1)%n]],pts[ids[j]],pts[ids[(j+1)%n]]],col,false);ids.splice(j,1)}
+path.forEach((a,i)=>span(a,path[(i+1)%path.length],(x,z,t,l)=>{box(x,z,l,.46,y,top-y-.02,M,t);if(detail){box(x,z,l+.18,.7,top-.29,.33,L,t);box(...a,1.12,1.12,y,top-y+.46,M,t);if(l>8){box(x,z,3,.55,-4.08,1.7,K,t);each(7,j=>{let [u,,v]=frame(x,z,t)(j*.37-1.11,0);box(u,v,.1,.65,-4.08,1.65,A,t)})}}}))}
+function gable(x,z,t,w,y,h){
+ let q=frame(x,z,t),a=[q(-w/2,y),q(w/2,y),q(0,y+h)]
+ loft(a,a.map(([u,v,b])=>[u+.25*S(t),v,b+.25*C(t)]),L)
+ face([q(-w*.32,y+.12,.27),q(w*.32,y+.12,.27),q(0,y+h*.76,.27)],M)
+}
+function roof(x,z,w,d,y,h,col=G){
+ if(section)return
+ box(x,z,w+.5,d+.5,y,h*.79,col,0,w*.71,d*.71)
+ box(x,z,w*.72,d*.72,y+h*.79,h*.21,col,0,w*.46,d*.46)
+ box(x,z,w*.48,d*.48,y+h-.06,.12,K)
+ if(h<3)return
+ each(4,(j,t)=>{
+ let l=j%2?d:w,b=(j%2?w:d)/2,n=Math.max(1,Math.floor(l/3.35)),q=frame(x,z,t)
+ each(n,i=>{let [a,,c]=q((i-(n-1)/2)*l*.78/n,0,b+.04),Y=y+.28
+ let [u,,v]=frame(a,c,t)(0,0,-.65)
+ box(u,v,1.54,1.3,Y,1.82,L,t)
+ arch(a+.03*S(t),c+.03*C(t),t,1.02,Y+.13,1.55,U)
+ box(a,c,.09,.2,Y+.13,1.47,I,t);box(a,c,1.75,.4,Y-.08,.18,L,t)
+ gable(a,c,t,1.86,Y+1.76,.64)})})
+}
+function stack(x,z,y,top,dead=false){
+ if(section)return
+ box(x,z,1.34,1.04,y,top-y-.38,B)
+ for(let k of [top-1.25,top-.56])box(x,z,1.55,1.2,k,.21,dead?I:L)
+ for(let s of [-.34,.34])cyl(x+s,z,.25,top-.38,dead&&s<0?.16:.38,dead?K:D,.24,8)
+}
+function jib(x,z,y,len){
+ let q=(i,h)=>[x+len*i/6,y+h,z]
+ cyl(x,z,.24,y-2.5,4.1,K)
+ each(6,i=>{for(let h of [0,.64])rod(q(i,h),q(i+1,h),.085,I)
+ rod(q(i,i%2*.64),q(i+1,(1-i%2)*.64),.075,K)})
+ rod(q(0,1.6),q(5,.64),.052,I);rod(q(6,0),q(6,-2.5),.047,I);cyl(x+len,z,.2,y-2.7,.35,Y)
+}
+function palace(x,z,w,d,y,h,e=false,r=4,levels=2){
+if(!section)box(x,z,w,d,y,h,B)
+else{box(x,z,w,d,y,.16,M);if(levels>1)box(x-w*.16,z,w*.65,d-.4,y+h-(e?2.8:h/2),.19,e?A:0xbc9977)}
+each(4,(j,t)=>{let l=j%2?d:w,b=(j%2?w:d)/2,q=frame(x,z,t),n=Math.round(l/3.35),step=l/n
+function wall(a,off,W,E,Y,H,col){let [u,,v]=q(a,0,b+off);box(u,v,W,E,Y,H,col,t)}
+if(section)wall(0,-.21,l,.42,y,h,B)
+for(let k of [0,h-.54,...(levels>1?[h/2-.23]:[])])wall(0,.07,l+.36,.44,y+k,.46,e&&k>0?A:L)
+each(n+1,i=>{let a=i*step-l/2;wall(a,.05,.43,.45,y+.45,h-.98,L);wall(a,.1,.67,.56,y+h-1,.43,M)
+if(i===n)return
+a+=step/2
+each(levels,k=>{let Y=y+k*h/levels+.85,H=h/levels-1.42,W=Math.min(step*.57,2.2),[u,,v]=q(a,0,b+.035)
+arch(u,v,t,W,Y,H,e?(i%3?K:D):U)
+wall(a,.12,W+.34,.28,Y-.15,.19,L)
+if(e){for(let s of [-1,1])for(let m of [.36,2.26])wall(a+s*W*.36,.185,.13,.09,Y+m,.13,M);each(3,m=>wall(a,.11,W*.85,.13,Y+.48+m*.49,.23,A));if(k===0)wall(a,.36,step-.52,.18,y+h/2-.16,.27,0xdf6549)}
+else{wall(a,.08,.09,.1,Y,H,I);wall(a,.08,W,.1,Y+H*.62,.11,I)}})})})
+if(r)roof(x,z,w,d,y+h,r)}
+function rotunda(x,z,r,y,h,music=false){cyl(x,z,r,y,h,music?D:B,r,16,!section)
+each(16,(i,t)=>{let q=frame(x,z,t),[a,,b]=q(0,0,r+.015),H=music?h-4:h-1.6
+arch(a,b,t,r*.29,y+h-H-.6,H,U)
+if(music){box(a,b,.1,.16,y+3.4,H,I,t);each(3,k=>box(a,b,r*.28,.15,y+4.2+1.45*k,.1,I,t))}
+let [u,,v]=q(0,0,0);cyl(x+r*S(t+p/16),z+r*C(t+p/16),.2,y,h,L,.2,6,true,false)})
+for(let k of [0,h-.45,music?3:1])cyl(x,z,r+.32,y+k,.44,L,r+.32,16,!section)
+if(!section){let H=music?3.6:r>4?2.65:r*.88
+ dome(x,z,r+.15,y+h,H,G)
+ if(music){cyl(x,z,.91,y+h+H-.1,1.15,L,.8,8);dome(x,z,.94,y+h+H+1.05,.72,G,8);pin(x,z,y+h+H+1.77,1.15)}
+ else pin(x,z,y+h+H,r>4?.86:2.7)}}
+
+let shell=[],lift=0
+const lawn=0x96ab7e,gravel=0xd8d0be,green=0x687e54,sea=0xbdd0d9,foam=0xcde0e7
+function curve(a,loop=true,n=6){
+ let out=[],m=a.length,g=i=>a[loop?(i+m)%m:Math.max(0,Math.min(m-1,i))]
+ each(loop?m:m-1,i=>each(n,j=>{let t=j/n;out.push(g(i).map((b,k)=>{let u=g(i-1)[k],v=g(i+1)[k],w=g(i+2)[k];return b+.5*t*(v-u+t*(2*u-5*b+4*v-w+t*(3*(b-v)+w-u)))}))}))
+ if(!loop)out.push(a[m-1]);return out
+}
+const coastlines=[
+[[-80,5],[-75,-9],[-76,-19],[-65,-29],[-53,-28],[-41,-39],[-26,-38],[-10,-42],[3,-37],[18,-36],[29,-28],[37,-19],[35,-11],[34,5],[38,10],[34,14],[26,14.4],[17,13.9],[14.3,15],[14,23],[18,32],[17,39],[12,48],[0,53],[-14,50],[-22,44],[-37,46],[-49,38],[-59,37],[-72,30],[-73,20]],
+[[21,16.4],[32,20],[45,17],[53,24],[58,38],[54,54],[46,63],[31,71],[22,68],[20,58],[26,43],[25,33],[21,24]],
+[[-67,46],[-60,43],[-53,46],[-51,51],[-59,53],[-66,51]]
+].map(a=>curve(a))
+function distance(x,z,a){
+ let d=1e6,s=-1,b=a.at(-1)
+ for(let c of a){let X=b[0],Z=b[1],u=c[0]-X,v=c[1]-Z
+ if((Z>z)!=(c[1]>z)&&x<X+u*(z-Z)/v)s=-s
+ let t=Math.max(0,Math.min(1,((x-X)*u+(z-Z)*v)/(u*u+v*v)))
+ d=Math.min(d,(x-X-t*u)**2+(z-Z-t*v)**2);b=c}
+ return s*Math.sqrt(d)
+}
+let coast=(x,z)=>Math.max(...coastlines.map(a=>distance(x,z,a)))
+const clamp=x=>Math.min(1,Math.max(0,x))
+function level(x,z,d=coast(x,z)){
+ let base=1.2+.32*S(x*.23)*C(z*.26)*clamp((Math.abs(x+55)-12+Math.max(0,Math.abs(z)-16))/6)
+ if(x<=-44&&x>=-73&&Math.abs(z)<17.5)base=1.18
+ let crown=Math.max(...[[-41,13,-21,29],[13,31,-16,14],[-15,15,-15,14],[-10,10,28,30]].map(([a,b,c,e])=>clamp(1-Math.max(a-x,x-b,c-z,z-e)/6)))
+ if(x<-41&&Math.abs(z)<17)crown=0
+ if(z>28.5&&x<-14)crown=0
+ if(x>=14&&z>14&&d<0)return .1
+ return Math.max(base*(.09+.91*clamp(d/6)),2.595*crown*clamp((d+0.1)/1.6),2.595*clamp((14-Math.abs(x))/7)*clamp((54-z)/7)*clamp((z-21)/6))
+}
+let terrain
+function ground(){
+ let sheet=ring(-6,16,1,0,192).map(([x,y,z],i)=>[-6+142*(x+6)*(1+.028*S(i*T/48)),0,16+126*(z-16)*(1+.03*C(i*T/64))])
+ each(sheet.length,i=>face([[-6,0,16],sheet[i],sheet[(i+1)%sheet.length]],sea,false))
+ // Clip elevation cells at tidal and bathymetric contours
+ if(!terrain){
+ terrain=[]
+ let row=z=>Array.from({length:159},(_,i)=>{let x=i-89;return [x,0,z,coast(x,z)]}),r=row(-50)
+ for(let z=-49;z<=79;z++){let s=row(z)
+ each(158,i=>{for(let q of [[r[i],s[i],s[i+1]],[r[i],s[i+1],r[i+1]]]){
+ let lo=Math.min(...q.map(a=>a[3])),hi=Math.max(...q.map(a=>a[3]))
+ for(let h of [-5,-2.6,-1,0]){
+ if(hi<h||h<0&&lo>0)continue
+ let poly=[],cuts=[]
+ q.forEach((a,j)=>{let b=q[(j+1)%3]
+ if(a[3]>=h)poly.push(a)
+ if((a[3]>=h)!=(b[3]>=h)){let c=a.map((v,k)=>v+(b[k]-v)*(h-a[3])/(b[3]-a[3]));cuts.push(c);poly.push(c)}})
+ if(h<0){
+ let limit=h===-5?-2.6:h===-2.6?-1:0,src=poly;poly=[]
+ src.forEach((a,j)=>{let b=src[(j+1)%src.length]
+ if(a[3]<limit)poly.push(a)
+ if((a[3]<limit)!=(b[3]<limit))poly.push(a.map((v,k)=>v+(b[k]-v)*(limit-a[3])/(b[3]-a[3])))})
+ if(poly.length<3)continue}
+ let pos=([x,_,z,d])=>[x,h<0?.055:level(x,z,d),z]
+ let [x,,Z]=q[0]
+ terrain.push([poly.map(pos),h<0?h===-5?0xc3d6df:h===-1?0xd5e6ea:foam:x>30&&Z<10?0x595b5d:hi<2?0x7d9367:hi<5?0x8da375:lawn,cuts.map(pos),h])
+ }}});r=s}
+ }
+ for(let [q,col,cut,h] of terrain){if(h<0){for(let i=2;i<q.length;i++)for(let v of [q[0],q[i-1],q[i]])vertex(faces,v,col,1)}else face(q,col,false);if(cut.length){if(!h)line(...cut);else for(let a of cut)vertex(lines,a,0x91adb9,1)}}
+ for(let [q,col,cut,h] of terrain)if(!h&&cut.length===2){let [a,b]=cut;face([a,b,[b[0],0,b[2]],[a[0],0,a[2]]],green,false)}
+}
+function mass(x,y,z,r,h,col,depth=r){
+ let n=10,pt=(i,j,e)=>{let t=i*T/n,b=(j/6-.5)*p,w=C(b)*(1+.075*S(3*t+x+j))
+ return [x+(r+e)*w*S(t),y+(h+e)*S(b),z+(depth+e)*w*C(t)]}
+ each(n,i=>each(6,j=>{let q=e=>[pt(i,j,e),pt(i+1,j,e),pt(i+1,j+1,e),pt(i,j+1,e)]
+ face(q(0),col,false);let a=q(.084);for(let k of [0,1,2,0,2,3])vertex(shell,a[k],0x20282a,1)}))
+}
+function tree(x,z,h=7,spire=false){
+ let y=level(x,z)-.24,r=h*(spire?.105:.265)
+ cyl(x,z,.21,y,h*.59,0x59473b,.095,7,true,false)
+ if(spire)return mass(x,y+.58*h,z,r,h*.47,0x586d46)
+ each(4,(i,t)=>{let a=t+x,u=x+.62*r*S(a),v=z+.62*r*C(a),b=y+h*(.54+.034*i)
+ rod([x,y+h*.25,z],[u,b,v],.105,0x554339)
+ mass(u,b,v,r*.78,r*.88,[0x687e54,0x778e61,0x586d46,0x8d9968][i])})
+ mass(x,y+h*.79,z,r,r*.94,x%3?0x829866:0x8d9968)
+}
+function walk(a,w=2,dy=.075){
+ let pts=curve(a,false,12),last
+ pts.forEach(([x,z],i)=>{let [u,v]=pts[i+1]||pts[i-1],t=Math.atan2(u-x,v-z)+(i===pts.length-1?p:0)
+ let row=[-1,1].map(s=>{let X=x+s*w*C(t)/2,Z=z-s*w*S(t)/2;return [X,level(X,Z)+dy,Z]})
+ if(last){face([...last,row[1],row[0]],gravel,false);each(2,k=>{line(last[k],row[k]);rod(last[k],row[k],.067,L,5)})}last=row})
+}
+function edge(a,b,y,h=.68,col=green,w=.62){span(a,b,(x,z,t,l)=>box(x,z,l,w,y,h,col,t))}
+function garden(){
+ // Masonry plinths close the cut edges of the raised estate
+ for(let [x,z,w,d] of [[-34,1.75,13,35.5],[-26.5,24,28,9],[0,20.5,27,14],[-22,-15.5,11,7],[23,-3,15,24],[20,11.5,14,5],[-22,1,10.6,26],[0,28.75,18,2.5]])
+ box(x,z,w,d,.18,2.42,M)
+ cyl(-34,-15,6.05,.2,2.4,M,6.05,16)
+ cyl(0,0,14.5,.2,2.4,M,14.5,32)
+ for(let z of [31,32])box(-19,z,4,1.1,.36,2.24,M)
+ each(7,i=>{box(-19,32.65+.35*i,4,.36,1,1.59-.19*i,L);box(-44.53-.32*i,0,.33,4,1,1.59-.19*i,L)})
+
+ box(-55,0,22,34,.76,.49,gravel,0,22,34,false)
+ for(let s of [-1,1])for(let t of [-1,1]){
+ let x=-55+s*5.5,z=t*8.6
+ box(x,z,8,13,1.25,.08,0x829866)
+ for(let k of [-1,1]){box(x+k*3.8,z,.5,13,1.31,.6,green);box(x,z+k*6.25,7.4,.5,1.31,.6,green)}
+ let a=[[x-3,z],[x,z-5],[x+3,z],[x,z+5]]
+ a.forEach((v,i)=>edge(v,a[(i+1)%4],1.33,.5,0x586d46,.43))
+ cyl(x,z,1.45,1.33,.43,0x8d9968,1.45,12);mass(x,2,z,.78,.88,green)
+ }
+ cyl(-55,0,3.6,1.26,.25,L,3.6,32);cyl(-55,0,3.18,1.51,.31,M,3.3,32);cyl(-55,0,2.98,1.82,.04,U,2.98,32,true,false)
+ for(let y of [1.86,2.9]){cyl(-55,0,.43,y,.78,L,.26);cyl(-55,0,.29,y+.78,.26,L,y<2?1.55:.91)}
+ pin(-55,0,3.94,1.1)
+ let pt=i=>[-66-6*S(i*p/16),6*C(i*p/16)]
+ each(16,i=>{let a=pt(i),b=pt(i+1);face([[-66,1.26,0],[a[0],1.26,a[1]],[b[0],1.26,b[1]]],L,false);span(a,b,(x,z,t,l)=>{box(x,z,l,.46,.2,1.06,M,t);rail(x,z,t,l,1.26)})})
+ 
+ walk([[-55,-16],[-54,-22],[-39,-29],[-17,-31],[4,-29],[22,-27],[30,-18]],1.6)
+ walk([[-55,16],[-54,24],[-43,32],[-28,36],[-19,34],[-9,38],[0,40]],2.6)
+ 
+ walk([[-54,24],[-65,23],[-69,13],[-75,5],[-71,-9],[-66,-19],[-54,-22]],1.7)
+ box(0,41,7,22,2.32,.29,gravel,0,7,22,false)
+ for(let s of [-1,1]){
+ rail(s*3.6,41,p/2,20,2.61)
+ for(let z of [34,44]){box(s*5.5,z,2.6,7,2.51,.59,green);for(let t of [-2,2])mass(s*5.5,3.36,z+t,.76,.89,0x778e61)}
+ }
+}
+function park(){
+ walk([[23,23],[33,26],[43,25],[50,34],[47,47],[40,59],[34,65]],2.6)
+ walk([[22,37],[33,36],[40,43],[37,51],[28,55],[34,65]],2.2)
+ walk([[33,26],[33,36],[30,47],[28,55]])
+ walk([[40,43],[47,47],[53,46]])
+ walk([[7,37],[13,37],[16,37]],2.4)
+ 
+ for(let [z,a,b] of [[26,12,25],[37,16,27]]){
+ let f=t=>[a+(b-a)*t,1.46+(z===26?1.16*(1-t):0)+1.54*S(p*t),z]
+ each(16,i=>{let l=f(i/16),r=f((i+1)/16),pos=(q,s,h)=>[q[0],q[1]+h,z+s]
+ face([pos(l,-1.3,0),pos(l,1.3,0),pos(r,1.3,0),pos(r,-1.3,0)],L,false)
+ for(let s of [-1.23,1.23]){face([pos(l,s,0),pos(l,s,-.51),pos(r,s,-.51),pos(r,s,0)],M,false)
+ rod(pos(l,s,.85),pos(r,s,.85),.12,L);line(pos(l,s,-.51),pos(r,s,-.51));if(i%2===0)cyl(l[0],z+s,.11,l[1],.85,L,.11,6)}})
+ for(let x of [a,b])box(x,z,1.4,2.7,-.4,z===26&&x===a?3.02:1.86,M)
+ }
+ walk([[25,26],[33,26]],2.5,.14)
+ let arc=curve([[49,23],[54,32],[56,40],[53,52],[46,60]],false,3)
+ arc.forEach(([x,z],i)=>{if(i)span(arc[i-1],[x,z],(a,b,t,l)=>{
+ box(a,b,l+.45,3.7,-.5,2.05,M,t);box(a,b,l+.36,3.8,1.55,.24,L,t);box(a,b,l+.55,1,5.52,.53,L,t);box(a,b,l+.63,1.35,6.05,.2,M,t)})
+ cyl(x,z,.45,1.79,3.42,L,.29,10);box(x,z,1,1,5.21,.35,L)
+ if(i%6===0){cyl(x,z,2.54,-.6,2.42,L,2.54,12);rotunda(x,z,1.96,1.82,4.82);if(!section)cyl(x,z,2.14,6.64,2.2,G,.2,8)}
+ })
+ each(9,i=>cyl(35,65,10-i*.75,-.42, .58+.19*i,L,10-i*.75,40,true,false))
+ each(9,j=>{let a=ring(35,65,10-j*.75,.16+.19*j,40);each(40,i=>line(a[i],a[(i+1)%40]))})
+ for(let s of [-1,1])for(let z of [29,33])edge([33+s*2,z-1.7],[33+s*2,z+1.7],1.28)
+ for(let [x,z,n] of [[-68,-11,4],[-49,-23,5],[-69,-20,5],[-68,16,5],[-57,31,7],[-40,39,6],[-27,40,4],[-59,48,4],[39,32,6],[50,40,5],[31,60,5],[42,54,5],[30,22,3],[29,41,3],[24,60,3],[-13,43,3]]){
+ each(n,(i,t)=>{let X=x+3.6*S(t),Z=z+3*C(t);if(coast(X,Z)>1.6)tree(X,Z,5+((i*7+n)%6),i%4===2)})}
+ for(let x of [-43])for(let z of [-14,-6,6,14])if(x===-43)tree(x,z,6,true)
+ for(let s of [-1,1])for(let z of [33,41,46])tree(9*s,z,4.6,true)
+ for(let x of [-38,-30,-16,-5,10,18])tree(x,-33,5.4)
+ for(let [x,z] of coastlines[0])if(z<-26||x>32&&z<9)mass(x,.23,z,1.5+.65*S(x),.81+.62*C(z),x>30?0x595b5d:0x7d7b74,1.52)
+ box(33,-3,4,24,.1,2.51,0x595b5d)
+ box(35,9,8,1,-1,3.8,A);rail(35,9,0,8,2.8,K)
+ if(!section)box(37,-2,5,17,-.19,.55,A)
+ for(let i=0;i<5;i++){
+ let z=-10+i*4
+ box(38.6,z,1.9,.84,-2.61,4.97,M,0,1.26,.72)
+ box(38.6,z,1.55,1,2.36,.28,L)
+ if(i<4){box(38.8,z+2,.52,3.18,-2.61,4.35,K)
+ each(6,j=>box(39.11,z+.63+j*.54,.18,.13,-2.61,4.56,A))}
+ }
+ for(let z of [-8,-4,0,4]){
+ box(37,z,2,1.2,-2.61,4.23,M)
+ rod([34,1.7,z],[40,1.7,z],.65,K,12,true);rod([40,1.7,z],[40.2,1.7,z],.49,I,12)
+ }
+}
+function arrival(){
+ box(0,75.5,6.8,49,2.24,.37,L)
+ for(let s of [-1,1])rail(s*3.14,75.5,p/2,49,2.61)
+ each(8,i=>{let z=51+i*7
+ for(let r of [4.3,5.2,6.3]){let a=ring(0,z,r,.065,40).map(([x,y,v])=>[x,y,z+.47*(v-z)])
+ each(40,j=>{for(let b of [a[j],a[(j+1)%40]])vertex(lines,b,foam,1)})}
+ box(0,z,7.2,1.6,-3,5.24,M);box(0,z,7.6,1.88,.28,.37,L)
+ if(i<7)arch(3.35,z+3.5,p/2,5.42,-2,4.09,L,6.7,2.24)
+ })
+ box(0,103,15,7,-3,5.61,M);box(0,103,15.5,7.3,2.61,.18,L)
+ for(let x of [-5,5]){box(x,103,3.8,4,2.79,1.43,M);box(x,103,3.1,3.1,4.22,6,L,0,2.4,2.4)
+ for(let y of [5,9.9,11])box(x,103,3,3,y,.32,L)
+ for(let s of [-1,1])for(let t of [-1,1]){cyl(x+s*1.26,103+t*1.26,.24,4.22,7,L,.17,8);pin(x+s*1.26,103+t*1.26,11.22)}
+ cyl(x,103,1.71,10.14,1.51,M,1.71,8);cyl(x,103,1.79,11.65,x>0?10:5,L,.12,8);pin(x,103,x>0?21.65:16.65)}
+ arch(0,104,0,7,2.79,6.72,L,2,10);box(0,103,7.3,2.4,10,.48,L);rail(0,104,0,7,10.48)
+}
+
+function build(){shell=[];lift=0;
+faces=[];lines=[]
+function show(n){zone=n;return !focus||!only||focus===n}
+zone=0
+if(island.checked){ground();garden();park();arrival()}
+lift=2.6
+if(show(1)){
+// terrace and return flights
+box(0,20.5,27,14,.015,1.985,L)
+box(0,28.75,12,2.5,0,1,M);for(let s of [-1,1])rail(4.55*s,29.79,0,2.58,1)
+each(6,i=>{box(0,27.72+.41*i,6,.42,1,1-i/6,L)
+for(let s of [-1,1])box(s*(6.23+i*.46),28.75,.47,2.5,0,1-i/6,L)})
+for(let s of [-1,1]){rail(s*8.3,27.24,0,10,2);palace(9*s,19.5,7,12,2,9.2,false,4.8)}
+stack(10,17,12,18.2)
+if(!section){
+ box(0,19.6,2.6,10,11.96,1.3,U)
+ box(0,19.6,2.9,10.3,13.26,.34,G,0,.5,10)
+ each(9,i=>box(0,14.7+i*1.22,2.69,.1,11.97,1.31,I))}
+each(12,i=>{let a=(i-6)*.918,b=a+.918;span([a,Math.sqrt(210.25-a*a)],[b,Math.sqrt(210.25-b*b)],(x,z,t,l)=>box(x,z,l+.05,.46,2,section?6:9,K,t))})
+if(!section){
+each(16,i=>{let a=p*i/16,b=a+p/16,f=(a,z)=>[5.55*C(a),7.15+5.05*S(a),z]
+face([f(a,14),f(b,14),f(b,25),f(a,25)],F)
+face([[0,7.15,25],f(a,25),f(b,25)],F)
+rod(f(a,25),[0,8.87,25],.071,I);rod(f(a,14),f(a,25),.077,I);rod(f(a,25),f(b,25),.16,K)})}
+face([[-5.5,2,25],[5.5,2,25],[5.5,7.15,25],[-5.5,7.15,25]],F)
+each(11,i=>box(i-5,25,.1,.21,2,5.15,I))
+if(!section)each(24,(i,a)=>{let pt=b=>[2.32*C(b),8.87+2.32*S(b),25.16];rod(pt(a),pt(a+T/24),.12,I);if(i%2===0)rod([0,8.87,25.16],pt(a),.078,I)})
+each(4,i=>{box(i*3.5-5.25,25.84,.72,1.62,2,3.9,L)
+if(i<3){let a=(i-1)*3.5;arch(a,26.64,0,2.84,2,3.68,L,1.43,6);box(a,25.29,2.85,.18,2,3.65,K);each(5,k=>box(a,25.42,2.77,.09,2+.49*k,.06,A))}})
+box(0,25.8,11.45,1.9,5.94,.37,L)
+// canal lodge
+for(let x of [13.4,21.6])box(x,18,2,8,-5,7.9,M)
+arch(17.5,22,0,6.25,-5,7.6,L,8,2.9)
+palace(17.5,18,10,8,2.9,3.35,false,1.95,1)
+box(25.5,16,6,4,-2.35,.36,M)
+box(25.5,14.3,6,.62,-2,5.2,B);box(28.32,16,.35,3.6,-2,5.2,D)
+for(let x of [22.8,25.5,28.2]){box(x,17.8,.36,.36,-2,5.2,D);box(x,17.8,.62,.62,-2.6,1,M)}
+box(25.5,17.8,6,.42,2.83,.37,D)
+for(let x of [24,27])cyl(x,17,.58,-1.99,.65,K,.58,10)
+if(!section){
+ box(25.5,16,6.55,4.62,3.2,1.5,G,0,5,.12)
+ cyl(22,21,1,2.8,7.4,B,1,8)
+ for(let y of [9.9,11.8])cyl(22,21,1.22,y,.32,L,1.22,8)
+ each(8,(i,t)=>cyl(22+.93*S(t),21+.93*C(t),.11,10.2,1.6,K))
+ cyl(22,21,.61,10.5,.95,Y,.29,8)
+ cyl(22,21,1.36,12.1,4.6,G,.09,8);pin(22,21,16.7,.9)}
+}
+if(show(2)){
+cyl(0,0,14.5,0,13,A,14.5,32,false)
+each(24,(i,t)=>{let x=S(t),z=C(t);arch(x*14.54,z*14.54,t,2.86,.58,11.8,K,0,0,A);box(x*14.6,z*14.6,.48,.47,1,9,A,t)})
+if(!section){cyl(0,0,14.9,12.8,.6,K,14.9,32);cyl(0,0,14.9,13.4,2,A,8,32)
+each(24,(i,t)=>rod([14.9*S(t),13.4,14.9*C(t)],[8*S(t),15.4,8*C(t)],.14,K))
+ let x=-10.6,z=-5
+ for(let [r,y,h,c,s] of [[3,13.65,2.6,K,3],[2.68,16.25,4.7,A,2.68],[2.94,20.95,.5,K,2.94],[2.8,21.45,2.45,A,.86]])cyl(x,z,r,y,h,c,s,12)
+ each(12,(i,t)=>box(x+2.6*S(t),z+2.6*C(t),.87,.3,17,3,K,t))
+ let pt=i=>[-10.6,19+2.35*S(i*p/12),-7.35-2.35*(1-C(i*p/12))]
+ each(12,i=>rod(pt(i),pt(i+1),.62,K,12));cyl(x,-12.05,.62,13,6,K)
+ jib(-11.6,-4,24.7,-5.4)}
+else{
+cyl(0,0,14.4,.04,.24,M);cyl(0,0,3.3,.28,10,K,3.3,24,false)
+for(let y of [3,8]){each(48,(i,a)=>{let q=(r,b)=>[(r===10&&y===3?8:r)*S(b),y,(r===10&&y===3?8:r)*C(b)],b=a+T/48;face([q(10,a),q(14,a),q(14,b),q(10,b)],A)
+rod(q(10,a),q(10,b),.18,K);rod(q(10,a),q(14,a),.08,I);for(let r of [10.6,11.4,12.2,13])rod(q(r,a),q(r,b),.045,K)})
+each(4,(i,t)=>{box(6.65*S(t),6.65*C(t),2.25,7,y-.26,.33,A,t);let x=12*S(t+.72),z=12*C(t+.72);cyl(x,z,.72,y-3,5,Y);cyl(x,z,.94,y+1.21,.55,Y)})}}
+}
+if(show(3)){
+// West apartments
+palace(-22,3,10.6,22,0,12.9,false,6)
+palace(-20,18.5,15,9,0,12.9,false,5.35)
+palace(-28,4,2.3,6,0,12.9,false,0)
+if(!section){
+ gable(-29.22,4,-p/2,6.7,12.9,2.34)
+ box(-28,4,2.5,6,12.9,2.1,G,0,2.4,.17)
+ for(let x of [-24.45,-19.55]){
+ rod([x,19.52,-2],[x,19.52,8],.063,I)
+ each(21,i=>cyl(x,i*.5-2,.044,18.93,.79,I,.035,5))}
+ for(let [x,z,h] of [[-24,-3,21.4],[-20,7,21.9],[-24,11,21.2],[-16,18,21.5]])stack(x,z,14,h)
+}
+box(-14.36,0,.28,15,.1,10,D);box(-15.6,0,2.2,15,.17,.16,Y)
+for(let z of [-7.45,7.45])box(-15.5,z,2.6,.2,.1,10,D)
+if(!section)box(-15.5,0,2.6,15,10,.46,A)
+else for(let z of [-2,5,11])box(-22,z,10,.22,0,9,L)
+// N13
+palace(-22,-9,9.7,8.6,0,17,false,0,3)
+if(!section){
+ box(-22,-9,11,10,17,.55,L)
+ palace(-22,-9,8.5,7.6,17.55,4.7,false,0,1)
+ for(let x of [-27.36,-16.64])rail(x,-9,p/2,9.8,17.55,K)
+ for(let z of [-13.86,-4.14])rail(-22,z,0,10.8,17.55,K)
+ box(-22,-9,9,8,22.25,2.87,G,0,4,3.6)
+ cyl(-22,-9,1.23,25.12,.66,L,1.23,8);dome(-22,-9,1.32,25.78,.42,G,8);pin(-22,-9,26.2,1.2)}
+if(section)cyl(-27,-6,1.59,0,10,B,1.59,12,false)
+if(!section){
+ cyl(-27,-6,1.55,0,18,B,1.55,12)
+ each(12,i=>{let t=i*1.57;arch(-27+1.61*S(t),-6+1.61*C(t),t,.65,1+i*1.32,1.13,U)})
+ cyl(-27,-6,1.82,17.8,.52,L);cyl(-27,-6,1.94,18.32,4.88,G,.08,12)}
+else each(66,i=>{let t=i*p/8;box(-27+.76*S(t),-6+.76*C(t),.46,1.42,i*.15,.14,L,t)})
+for(let z of [-18.4,-14])each(4,i=>{for(let s of [-.36,.36]){let x=-26.5+3*i+s;cyl(x,z,.23,0,4,L,.18,8);box(x,z,.59,.59,3.62,.38,L)}})
+if(!section)box(-22,-16,11.6,5.9,4,.4,L)
+rail(-22,-18.72,0,11,0)
+// lower garden promenade
+box(-34,1.75,13,35.5,0,.4,M);box(-26.5,24,28,9,0,.4,M)
+for(let z of [-9,10])rail(-40.24,z,p/2,14,.4)
+rail(-28,28.25,0,13,.4);rail(-15,28.25,0,3.5,.4)
+for(let i of [0,1]){box(-42.5-1*i,0,2,4,-1.5,1.9-.2*i,L);box(-19,29.1+i,4,1.2,-1.5,1.9-.2*i,L)}
+box(-41,0,1,4,-1.5,1.9,L)
+for(let z of [-7,14])palace(-33,z,9.6,5,.4,5.45,false,2.75,1)
+box(-33,3.5,9,16,.4,.88,L)
+for(let s of [-1,1])box(-33+4.46*s,3.5,.1,16,1.28,1.85,U)
+if(!section){
+ let pt=(i,z)=>[-33+4.5*C(i*p/16),3.13+4.07*S(i*p/16),z]
+ each(16,i=>{face([pt(i,-4.5),pt(i+1,-4.5),pt(i+1,11.5),pt(i,11.5)],U)
+ each(9,k=>rod(pt(i,2*k-4.5),pt(i+1,2*k-4.5),.099,I,6))})
+ each(9,k=>{for(let x of [-37.5,-28.5])cyl(x,2*k-4.5,.11,1.28,1.85,I)})}
+// N05
+each(6,i=>{let x=-27.5+3*i;box(x,26.16,.55,1.12,.4,3.93,L)
+ if(i<5)arch(x+1.5,26.72,0,2.46,.4,3.78,B,1.12,4.33)})
+box(-20,23.15,15,.31,.4,3.93,D)
+if(!section){
+ box(-20,24.94,15.45,4.12,4.3,.3,L)
+ each(14,i=>line([-26.5+i,4.61,23],[-26.5+i,4.61,26.8]))
+ rail(-20,26.86,0,15,4.6)
+ for(let x of [-27.5,-12.5]){cyl(x,26.85,.23,5.78,.5,L,.41);cyl(x,26.85,.41,6.28,.19,L,.29)}
+ for(let x of [-24.5,-20,-15.5]){
+ arch(x,23.4,0,2.14,4.6,3.92,U)
+ box(x,23.43,.11,.13,4.6,3.89,I);box(x,23.43,2.04,.14,7.43,.1,I)}}
+rotunda(-33,22,5.3,.4,5.15)
+rotunda(-34,-15,5.56,0,9.4,true)
+if(!section)each(3,i=>{let x=-36+i*1.15;rod([x,6,-19],[x,10+i*.55,-21],.33,K);cyl(x,-21,.36,10+i*.55,1.2,A)})
+}
+
+if(show(4)){
+palace(23,-3,15,24,0,6.65,true,0)
+palace(20,11.5,14,5,0,10.1,false,4.5)
+stack(24,11.3,12,16.4,true)
+// N16
+box(33,-12,5,6,-2.68,5.29,K)
+palace(33,-12,5,6,0,3.51,false,0,1)
+for(let z of [-12.75,-11.25]){box(35.66,z,.22,1.42,0,3.1,K)
+ rod([35.81,.2,z-.64],[35.81,2.9,z+.64],.071,A)}
+for(let z of [-16,-17.8]){box(32,z,4,1.7,-2.65,5.75,D);box(32,z,3.8,1.6,3.1,.3,I)}
+if(!section){
+ box(33,-12,5.5,6.4,3.51,1.45,K,0,.25,6.4)
+ for(let z of [-14,-12.6])cyl(32,z,.32,4,2.62,I)
+ jib(35,-10,5.3,5)
+ box(23,-3,15.4,24.3,6.65,.55,A)
+ each(12,i=>box(23,-14+i*2,15.45,.11,7.2,.09,K))
+ box(28.65,5.45,3.32,6.4,7.23,1.85,0xc2dbe6)
+ box(28.65,5.45,3.32,6.4,9.08,1.12,U,0,.14,6.4)
+ each(9,i=>{let z=2.25+6.4*i/8;for(let s of [-1,1]){
+ rod([28.65+s*1.69,7.2,z],[28.65+s*1.69,9.1,z],.09,I)
+ rod([28.65+s*1.69,9.1,z],[28.65,10.22,z],.09,I)}})
+ for(let x of [17,26.5])cyl(x,7.6,.24,7.2,4.2,I)
+ rod([17,11.4,7.6],[26.5,11.4,7.6],.31,I)
+ // control bay and pipe landing
+ box(22,2.7,10,4.4,7.2,12.48,B)
+ for(let y of [10,14,19.68])box(22,2.7,10.6,4.94,y,.52,K)
+ for(let y of [11,15.5])for(let [x,z,t,l] of [[22,4.97,0,9.6],[27.06,2.7,p/2,4]]){
+ box(x,z,l,.14,y,2.36,U,t)
+ each(11,i=>{let [u,,v]=frame(x,z,t)(l*(i/10-.5),0,.1);box(u,v,.084,.13,y,2.4,I,t)})
+ box(x,z,l,.36,y+1,.1,K,t)}
+ box(17.7,5.7,6,2,19.75,.45,A)
+ rail(17.7,6.63,0,6,20.2,K)
+ for(let x of [15,20])rod([Math.max(x,17.5),14,2],[x,19.8,6],.21,K)
+let X=23,Z=-4
+for(let [r,y,h,col,s] of [[7.3,7.2,9.8,B],[7.6,16.5,.7,K],[7,17.2,2,A,5.6],[5.7,19.2,10,K],[6.15,20,.48,A],[6.18,28.6,.64,A]])cyl(X,Z,r,y,h,col,s||r,24)
+each(16,(i,t)=>{let a=S(t),b=C(t)
+arch(X+7.32*a,Z+7.32*b,t,2,12,4.16,D,0,0,D)
+box(X+5.85*a,Z+5.85*b,.35,.72,18.94,10.25,I,t)
+each(3,j=>box(X+5.72*S(t+.19),Z+5.72*C(t+.19),1.12,.13,22.6+j*.62,.2,R,t))})
+dome(X,Z,5.94,29.24,4.76,K,20)
+rod([23,26,-7],[26,26,-14],1.26,A,16,true)
+cyl(26,-14,1.74,7,34.4,I,1.03,20)
+each(12,i=>{let r=1.91-i*.06;cyl(26,-14,r,8+i*3,.32,A,r,20)})
+for(let x of [21,29])rod([x,7,-14],[26,21,-14],.26,K)
+// N22 dogleg clears the drum and entrance
+function pipe(a,b,r){rod(a,b,r,A,14,true);let v=sub(b,a),n=Math.ceil(H(...v)/3),at=t=>a.map((x,i)=>x+t*v[i]);each(n,i=>rod(at(i/n),at((i+.1)/n),r+.15,K,14,true))}
+pipe([23,26,-4],[11,22,13.14],1.22);pipe([11,22,13.14],[-19,13.8,13.14],1.22)
+cyl(11,13.14,1.35,20.76,2.48,K,1.35,14)
+for(let z of [12.44,13.84]){
+let chord=i=>[-16+i*2,13.45+i*.5467,z],bow=i=>[-16+i*2,13.45+i*.5467-1.86-10*(i/14*2-1)**2,z]
+each(14,i=>{rod(chord(i),chord(i+1),.21,I);rod(bow(i),bow(i+1),.25,I);rod(chord(i),bow(i+(i<7?1:0)),.135,K);rod(chord(i+1),bow(i),.11,K)})
+for(let i of [0,14]){let [x,y]=bow(i);rod([x,0,z],chord(i),.31,I);box(x,z,1,1,0,1.6,A)}}}
+for(let i=0;i<3;i++){let y=7.4+i*.58;cyl(31,-8,.34,0,y,A,.34,10);rod([31,y,-8],[31,y,6],.31,K);cyl(31,6-i, .34,0,y,A,.34,10)}
+box(31.28,-1,1.8,16,6.64,.34,K);rail(32,-1,p/2,16,6.98,K)
+each(5,i=>box(31,-8+i*3.5,1.5,.24,5.9,.8,K))
+// B1
+lift=0;box(37,-2,4.6,17,-10,.42,A);box(35,-2,.3,17,-10,7,K)
+for(let z of [-10.5,6.5])box(37,z,5,.45,-10,7,A)
+if(!section)box(37,-2,5,17,-3.2,.6,A)
+each(5,i=>{box(38.6,-10+i*4,4,1,-10,7.4,M,0,1.6,.73);if(i<4){box(39,-8+i*4,.38,3.2,-10,6.88,I);each(5,j=>box(39.3,-9.2+i*4+j*.57,.27,.17,-10,6.8,A))}})
+}
+lift=2.6;if(show(5)&&!section){
+function drum(r,y,h,col,s=r){cyl(0,0,r,y,h,col,s,32)}
+drum(8.36,15.4,47,B)
+each(16,(i,t)=>{for(let [r,y,d,h] of [[9.34,14.25,2.85,4.6],[8.93,18.85,2,4],[8.65,22.85,1.3,3.55]]){
+ box(r*S(t),r*C(t),1.16,d,y,h,B,t)
+ box(r*S(t),r*C(t),1.33,d+.23,y+h-.37,.37,K,t)}})
+each(20,(i,t)=>{let a=S(t),b=C(t);arch(a*8.37,b*8.37,t,2.05,20,38,0x824940,0,0,D);box(8.43*S(t+.157),8.43*C(t+.157),.39,.47,19,42,B,t)})
+for(let y of [17.5,19,39,59,61]){drum(8.83,y,.58,D);drum(8.67,y+.58,.24,B)}
+drum(8.39,62.4,4.4,K)
+each(36,(i,t)=>box(8.42*S(t),8.42*C(t),.98,.32,62.64,4.03,L,t))
+lift=0;drum(8.7,69.4,3,B,10.6);drum(10.6,72.4,4,D)
+each(24,(i,t)=>{rod([8.5*S(t),68.7,8.5*C(t)],[11.66*S(t),73.6,11.66*C(t)],.4,D,6,true);rail(11.46*S(t),11.46*C(t),t,3,74,K)})
+drum(12,73.5,.5,A);drum(10.93,76.4,.56,K);drum(10.92,76.96,2.1,G,8.74)
+let rad=i=>10.12*C(-.51+i*.207),ht=i=>84+10.12*S(-.51+i*.207)
+each(10,i=>drum(rad(i),ht(i),ht(i+1)-ht(i),i%3===0?G:0xa2b9a4,rad(i+1)))
+drum(2.22,93.87,1.35,D);dome(0,0,2.38,95.22,1.01,G,12,3);pin(0,0,96.23,1.77)
+let q=frame(0,0,.38)
+;[[[0,2,2,0],[0,0,2,2]],[[0,0,2,0],[2,0,2,2],[2,2,0,2],[0,2,0,0]],[[0,0,0,2],[0,2,2,2],[0,1,1.6,1],[0,0,2,0]],[[2,2,0,2],[0,2,0,1],[0,1,2,1],[2,1,2,0],[2,0,0,0]]].forEach((ls,i)=>ls.forEach(([x,y,u,v])=>rod(q(x-1,56.6-i*3.8+y,8.97),q(u-1,56.6-i*3.8+v,8.97),.22,0xfff8e7)))
+}
+upload()}
+let buffers=[gl.createBuffer(),gl.createBuffer(),gl.createBuffer()],counts=[]
+function upload(){[faces,lines,shell].forEach((a,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);counts[i]=a.length/6});faces=[];lines=[];draw()}
+const loc=k=>gl.getUniformLocation(P,k)
+function draw(){if(!cam)return
+let [x,y,z,t,b,h]=cam,aspect=c.width/c.height
+h=Math.max(h,h*1.32/aspect)
+gl.viewport(0,0,c.width,c.height);gl.clearColor(226/255,227/255,229/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+gl.uniform1i(loc('expose'),section?1:0);gl.uniform3f(loc('origin'),x,y,z);gl.uniform3f(loc('eye'),S(t)*C(b),S(b),C(t)*C(b));gl.uniform3f(loc('right'),C(t),0,-S(t));gl.uniform3f(loc('up'),-S(t)*S(b),C(b),-C(t)*S(b))
+gl.uniform4f(loc('lens'),2/h/aspect,2/h,pers?.42/h:0,0)
+gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(.75,1)
+buffers.forEach((buf,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);each(2,j=>{gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,3,gl.FLOAT,false,24,j*12)})
+if(i===2){gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT)}gl.uniform1f(loc('alpha'),i===1?ink.value/100:1);gl.drawArrays(i===1?gl.LINES:gl.TRIANGLES,0,counts[i]);gl.disable(gl.CULL_FACE)})}
+const shots=[[-5,30,22,.38,.54,153],[1,8,43,.22,.38,68],[-30,11,5,-.81,.56,58],[24,17,-1,1.24,.52,58],[25,3,40,.52,1.03,74]]
+let tick=0
+function fly(a,instant=false){let id=++tick,start=cam||a,time=performance.now();function step(){if(id!==tick)return;let u=instant?1:Math.min(1,(performance.now()-time)/570);cam=start.map((x,i)=>x+(a[i]-x)*u*u*(3-2*u));draw();if(u<1)requestAnimationFrame(step)}step()}
+function buttons(el,labels,cb){labels.split('|').forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>cb(i);el.append(b)})}
+function sync(){[...zones.children].forEach((b,i)=>b.classList.toggle('on',i===focus));for(let [b,v] of [[solo,only],[cut,section],[proj,pers]])b.classList.toggle('on',v)}
+function shot(i,fast=false){focus=0;only=false;section=false;pers=false;sync();build();fly(shots[i],fast)}
+buttons(views,'经典全岛轴测|南侧引桥与运河林园|西翼皇室橘园与露台|东翼封窗与破顶副塔|东南运河水院鸟瞰',shot)
+function select(i){if(!i)only=false;focus=i;if(i===5)section=false;sync();build();let a=[shots[0],[5,10,22,.25,.36,42],[0,6,0,.5,.38,41],shots[2],shots[3],[0,55,0,.45,.26,99]][i];fly(section?[[0,3,6,.26,1.24,85],[0,4,19,.14,1.34,33],[0,5,0,.32,1.15,40],[-25,5,2,-.53,1.3,58],[25,0,0,1.23,.96,49]][i]:a)}
+buttons(zones,'全部显示|分区 1　正南跨水前厅 Hub|分区 2　灰底座环形斗兽场|分区 3　西翼皇室橘园与宫殿|分区 4　东翼寄生异化与锅炉斜管|分区 5　百米主塔与霜冠穹顶',select)
+island.onchange=build;solo.onclick=()=>{only=!only;sync();build()};cut.onclick=()=>{section=!section;select(focus===5?0:focus)};proj.onclick=()=>{pers=!pers;sync();draw()};ink.oninput=draw
+c.oncontextmenu=e=>e.preventDefault();c.onpointerdown=e=>c.setPointerCapture(e.pointerId)
+c.onpointermove=e=>{if(!e.buttons)return;tick++;let [x,y,z,t,b,h]=cam,k=h/innerHeight,u=e.movementX*k,v=e.movementY*k
+if(e.buttons===1){cam[3]-=e.movementX*.007;cam[4]=Math.max(-.55,Math.min(1.56,b+e.movementY*.006))}
+else{cam[0]-=u*C(t)+v*S(t)*S(b);cam[1]+=v*C(b);cam[2]+=u*S(t)-v*C(t)*S(b)}draw()}
+c.onwheel=e=>{tick++;cam[5]=Math.max(6,Math.min(240,cam[5]*Math.exp(e.deltaY*.001)));draw()}
+onkeydown=e=>{if(e.key.toLowerCase()==='h')document.querySelectorAll('aside').forEach(a=>a.hidden=!a.hidden)}
+onresize=()=>{c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;draw()};onresize();shot(0,true)
+// Export the current WebGL drawing buffer without the review overlays.
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='s'){let a=document.createElement('a');a.download='Frost-Estate.jpg';a.href=c.toDataURL('image/jpeg',.96);a.click()}})
+</script>

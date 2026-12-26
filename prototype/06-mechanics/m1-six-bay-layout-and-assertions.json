@@ -1,0 +1,1476 @@
+{
+  "map": "/Game/RimeCrown/Maps/Lvl_MechanicsGym",
+  "gameMode": "/Game/RimeCrown/Core/BP_RimeCrownGameMode",
+  "grid_cm": 10,
+  "units": "cm, deg, game seconds",
+  "floorXYZ": [
+    2400,
+    6200,
+    20
+  ],
+  "floorCenter": [
+    0,
+    0,
+    -10
+  ],
+  "bays": [
+    {
+      "id": 1,
+      "name": "01  3C 与尺度",
+      "center": [
+        0,
+        -2500,
+        0
+      ],
+      "x": [
+        -700,
+        700
+      ],
+      "y": [
+        -3000,
+        -2000
+      ],
+      "actors": [
+        {
+          "id": "Title1",
+          "asset": "TextRenderActor",
+          "xyz": [
+            600,
+            -2500,
+            400
+          ],
+          "yaw": 180,
+          "properties": {
+            "text": "01  3C 与尺度"
+          }
+        },
+        {
+          "id": "Start",
+          "asset": "PlayerStart",
+          "xyz": [
+            -550,
+            -2800,
+            100
+          ],
+          "yaw": 0,
+          "properties": {}
+        },
+        {
+          "id": "Rail",
+          "asset": "Block",
+          "xyz": [
+            -200,
+            -2800,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "sizeXYZ": [
+              40,
+              340,
+              95
+            ]
+          }
+        },
+        {
+          "id": "VaultWindow95cm",
+          "asset": "BP_VaultWindow95cm",
+          "xyz": [
+            -200,
+            -2500,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "sill": 95,
+            "openingWH": [
+              130,
+              135
+            ],
+            "depth": 40
+          }
+        },
+        {
+          "id": "Cover1",
+          "asset": "BP_ColdFrameCover",
+          "xyz": [
+            -200,
+            -2200,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "height": 120
+          }
+        },
+        {
+          "id": "SafeDoor",
+          "asset": "Frame",
+          "xyz": [
+            350,
+            -2730,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "openingWH": [
+              130,
+              240
+            ]
+          }
+        },
+        {
+          "id": "DoubleDoor",
+          "asset": "Frame",
+          "xyz": [
+            350,
+            -2280,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "openingWH": [
+              220,
+              280
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "02  配枪与破甲",
+      "center": [
+        0,
+        -1500,
+        0
+      ],
+      "x": [
+        -700,
+        700
+      ],
+      "y": [
+        -2000,
+        -1000
+      ],
+      "actors": [
+        {
+          "id": "Title2",
+          "asset": "TextRenderActor",
+          "xyz": [
+            600,
+            -1500,
+            400
+          ],
+          "yaw": 180,
+          "properties": {
+            "text": "02  配枪与破甲"
+          }
+        },
+        {
+          "id": "WorkbenchNozzle",
+          "asset": "BP_WorkbenchNozzle",
+          "xyz": [
+            -500,
+            -1800,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        },
+        {
+          "id": "InventoryPouchUpgrade",
+          "asset": "BP_InventoryPouchUpgrade",
+          "xyz": [
+            -500,
+            -1200,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        },
+        {
+          "id": "Enemy_Husk_1Layer",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            300,
+            -1800,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 0,
+            "FrostArmorLayers": 1,
+            "bDormantFrozen": false
+          }
+        },
+        {
+          "id": "Enemy_IceBreaker_3Layer",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            300,
+            -1200,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 3,
+            "FrostArmorLayers": 3,
+            "bDormantFrozen": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "03  薄冰与冰笋",
+      "center": [
+        0,
+        -500,
+        0
+      ],
+      "x": [
+        -700,
+        700
+      ],
+      "y": [
+        -1000,
+        0
+      ],
+      "actors": [
+        {
+          "id": "Title3",
+          "asset": "TextRenderActor",
+          "xyz": [
+            600,
+            -500,
+            400
+          ],
+          "yaw": 180,
+          "properties": {
+            "text": "03  薄冰与冰笋"
+          }
+        },
+        {
+          "id": "ThinIceZone",
+          "asset": "BP_ThinIceZone",
+          "xyz": [
+            -700,
+            -500,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "sizeXYZ": [
+              400,
+              300,
+              20
+            ]
+          }
+        },
+        {
+          "id": "Enemy_BlindWalker",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            700,
+            -500,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 2,
+            "FrostArmorLayers": 1,
+            "bDormantFrozen": false
+          }
+        },
+        {
+          "id": "BrittleIceLock",
+          "asset": "BP_BrittleIceLock",
+          "xyz": [
+            0,
+            -170,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "04  橘园潜行",
+      "center": [
+        0,
+        500,
+        0
+      ],
+      "x": [
+        -700,
+        700
+      ],
+      "y": [
+        0,
+        1000
+      ],
+      "actors": [
+        {
+          "id": "Title4",
+          "asset": "TextRenderActor",
+          "xyz": [
+            600,
+            500,
+            400
+          ],
+          "yaw": 180,
+          "properties": {
+            "text": "04  橘园潜行"
+          }
+        },
+        {
+          "id": "Enemy_Arborist",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            450,
+            500,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 1,
+            "FrostArmorLayers": 1,
+            "bDormantFrozen": false
+          }
+        },
+        {
+          "id": "FrostChime",
+          "asset": "BP_FrostChime",
+          "xyz": [
+            -450,
+            500,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        },
+        {
+          "id": "Cover4",
+          "asset": "BP_ColdFrameCover",
+          "xyz": [
+            450,
+            950,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "height": 120
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "05  锅炉与三重联锁",
+      "center": [
+        0,
+        1500,
+        0
+      ],
+      "x": [
+        -700,
+        700
+      ],
+      "y": [
+        1000,
+        2000
+      ],
+      "actors": [
+        {
+          "id": "Title5",
+          "asset": "TextRenderActor",
+          "xyz": [
+            600,
+            1500,
+            400
+          ],
+          "yaw": 180,
+          "properties": {
+            "text": "05  锅炉与三重联锁"
+          }
+        },
+        {
+          "id": "WorldHeatManager",
+          "asset": "BP_WorldHeatManager",
+          "xyz": [
+            -500,
+            1200,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        },
+        {
+          "id": "ThermalPurgeVent",
+          "asset": "BP_ThermalPurgeVent",
+          "xyz": [
+            -100,
+            1500,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        },
+        {
+          "id": "Enemy_Caisson3Layer_NearVent",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            220,
+            1500,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 3,
+            "FrostArmorLayers": 3,
+            "bDormantFrozen": false
+          }
+        },
+        {
+          "id": "Enemy_DormantFrozenHusk",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            -400,
+            1820,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 0,
+            "FrostArmorLayers": 1,
+            "bDormantFrozen": true
+          }
+        },
+        {
+          "id": "Gate",
+          "asset": "Frame",
+          "xyz": [
+            540,
+            1760,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "openingWH": [
+              220,
+              280
+            ],
+            "ownerId": "WorldHeatManager"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "06  隔舱与消杀",
+      "center": [
+        0,
+        2500,
+        0
+      ],
+      "x": [
+        -700,
+        700
+      ],
+      "y": [
+        2000,
+        3000
+      ],
+      "actors": [
+        {
+          "id": "Title6",
+          "asset": "TextRenderActor",
+          "xyz": [
+            600,
+            2500,
+            400
+          ],
+          "yaw": 180,
+          "properties": {
+            "text": "06  隔舱与消杀"
+          }
+        },
+        {
+          "id": "BlastBulkhead",
+          "asset": "BP_BlastBulkhead",
+          "xyz": [
+            -300,
+            2500,
+            0
+          ],
+          "yaw": 0,
+          "properties": {
+            "openingWH": [
+              220,
+              280
+            ]
+          }
+        },
+        {
+          "id": "Enemy_UnderBulkhead",
+          "asset": "BP_TestFrostEnemy",
+          "xyz": [
+            -300,
+            2500,
+            0
+          ],
+          "yaw": 180,
+          "properties": {
+            "EnemyArchetype": 0,
+            "FrostArmorLayers": 1,
+            "bDormantFrozen": false
+          }
+        },
+        {
+          "id": "DecontamAirlock",
+          "asset": "BP_DecontamAirlock",
+          "xyz": [
+            350,
+            2500,
+            0
+          ],
+          "yaw": 0,
+          "properties": {}
+        }
+      ]
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "M1-01",
+      "name": "禁跳函数、2 秒推进与情境翻窗",
+      "bay": 1,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -550,
+          -2800,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "P.TryPlayerJump"
+        ],
+        [
+          "drive",
+          1,
+          0,
+          2
+        ],
+        [
+          "placeFeet",
+          "P",
+          -320,
+          -2500,
+          0,
+          0
+        ],
+        [
+          "P.InteractNearest"
+        ],
+        [
+          "wait",
+          1
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "P",
+          "equals": {
+            "$return": false
+          }
+        },
+        {
+          "after": 2,
+          "target": "P",
+          "equals": {
+            "Movement.IsFalling()": false,
+            "$feetXLessThan:-220": true
+          }
+        },
+        {
+          "after": 5,
+          "target": "P",
+          "equals": {
+            "$feetXGreaterThan:-200": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-02",
+      "name": "移动与镜头参数、蹲伏半高及姿态恢复",
+      "bay": 1,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -550,
+          -2800,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "sample"
+        ],
+        [
+          "P.SetStanceCrouch",
+          true
+        ],
+        [
+          "wait",
+          0.4
+        ],
+        [
+          "P.SetStanceCrouch",
+          false
+        ],
+        [
+          "wait",
+          0.4
+        ],
+        [
+          "P.SetADS",
+          true
+        ],
+        [
+          "wait",
+          0.4
+        ],
+        [
+          "P.SetADS",
+          false
+        ],
+        [
+          "wait",
+          0.4
+        ],
+        [
+          "P.SetSprint",
+          true
+        ],
+        [
+          "wait",
+          0.4
+        ],
+        [
+          "P.SetSprint",
+          false
+        ],
+        [
+          "wait",
+          0.4
+        ],
+        [
+          "sample"
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "P",
+          "equals": {
+            "Movement.MaxWalkSpeed": 240,
+            "Capsule.HalfHeight": 88,
+            "Capsule.Radius": 38,
+            "CurrentNoiseRadius": 450
+          }
+        },
+        {
+          "after": 3,
+          "target": "P",
+          "equals": {
+            "Movement.MaxWalkSpeedCrouched": 140,
+            "Capsule.HalfHeight": 58,
+            "bIsCrouched": true,
+            "CurrentNoiseRadius": 0
+          }
+        },
+        {
+          "after": 7,
+          "target": "P",
+          "equals": {
+            "Movement.MaxWalkSpeed": 130,
+            "Boom.TargetArmLength": 115,
+            "FollowCamera.FieldOfView": 55
+          }
+        },
+        {
+          "after": 11,
+          "target": "P",
+          "equals": {
+            "Movement.MaxWalkSpeed": 400,
+            "CurrentNoiseRadius": 1600
+          }
+        },
+        {
+          "after": 14,
+          "target": "P",
+          "equals": {
+            "Movement.MaxWalkSpeed": 240,
+            "Boom.TargetArmLength": 210,
+            "FollowCamera.FieldOfView": 80,
+            "Capsule.HalfHeight": 88
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-03",
+      "name": "指定目标跳弹、膝击与硬直恢复",
+      "bay": 2,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          0,
+          -1800,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "P.FireSolidSlug",
+          "Enemy_Husk_1Layer",
+          false
+        ],
+        [
+          "P.FireSolidSlug",
+          "Enemy_Husk_1Layer",
+          true
+        ],
+        [
+          "wait",
+          1.7
+        ],
+        [
+          "sample"
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "Enemy_Husk_1Layer",
+          "equals": {
+            "RicochetCount": 1,
+            "CoreHP": 100,
+            "FrostArmorLayers": 1
+          }
+        },
+        {
+          "after": 2,
+          "target": "Enemy_Husk_1Layer",
+          "equals": {
+            "bIsStaggered": true,
+            "CoreHP": 100
+          }
+        },
+        {
+          "after": 3,
+          "target": "Enemy_Husk_1Layer",
+          "equals": {
+            "bIsStaggered": false
+          }
+        },
+        {
+          "after": 4,
+          "target": "P",
+          "equals": {
+            "SlugAmmo": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-04",
+      "name": "靶场改装与扩容、单核击杀及三层甲单次融甲",
+      "bay": 2,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -360,
+          -1800,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "P.FirePromethiumWave"
+        ],
+        [
+          "P.InteractNearest"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -360,
+          -1200,
+          0,
+          0
+        ],
+        [
+          "P.InteractNearest"
+        ],
+        [
+          "placeFeet",
+          "P",
+          0,
+          -1800,
+          0,
+          0
+        ],
+        [
+          "P.FirePromethiumWave"
+        ],
+        [
+          "P.FireSolidSlug",
+          "Enemy_Husk_1Layer",
+          false
+        ],
+        [
+          "placeFeet",
+          "P",
+          0,
+          -1200,
+          0,
+          0
+        ],
+        [
+          "P.FirePromethiumWave"
+        ],
+        [
+          "sample"
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "P",
+          "equals": {
+            "PromethiumFuel": 5,
+            "$return": false
+          }
+        },
+        {
+          "after": 2,
+          "target": "P",
+          "equals": {
+            "bHasPromethiumNozzle": true
+          }
+        },
+        {
+          "after": 4,
+          "target": "P",
+          "equals": {
+            "InventorySlots": 10
+          }
+        },
+        {
+          "after": 6,
+          "target": "Enemy_Husk_1Layer",
+          "equals": {
+            "FrostArmorLayers": 0
+          }
+        },
+        {
+          "after": 7,
+          "target": "Enemy_Husk_1Layer",
+          "equals": {
+            "CoreHP": 0,
+            "bIsDead": true,
+            "LastDamageMultiplier": 4
+          }
+        },
+        {
+          "after": 9,
+          "target": "Enemy_IceBreaker_3Layer",
+          "equals": {
+            "FrostArmorLayers": 2
+          }
+        },
+        {
+          "after": 10,
+          "target": "P",
+          "equals": {
+            "PromethiumFuel": 3,
+            "SlugAmmo": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-05",
+      "name": "薄冰声学（蹲行 140 与直立 240 cm/s）",
+      "bay": 3,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -800,
+          -500,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "P.SetStanceCrouch",
+          true
+        ],
+        [
+          "wait",
+          0.3
+        ],
+        [
+          "driveAndEvaluate",
+          "ThinIceZone",
+          140
+        ],
+        [
+          "sample"
+        ],
+        [
+          "P.SetStanceCrouch",
+          false
+        ],
+        [
+          "driveAndEvaluate",
+          "ThinIceZone",
+          240
+        ],
+        [
+          "sample"
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 3,
+          "target": "ThinIceZone",
+          "equals": {
+            "bIceCracked": false,
+            "LastEmittedNoiseRadius": 0
+          }
+        },
+        {
+          "after": 4,
+          "target": "Enemy_BlindWalker",
+          "equals": {
+            "bChargedToNoise": false
+          }
+        },
+        {
+          "after": 6,
+          "target": "ThinIceZone",
+          "equals": {
+            "bIceCracked": true,
+            "LastEmittedNoiseRadius": 1800
+          }
+        },
+        {
+          "after": 7,
+          "target": "Enemy_BlindWalker",
+          "equals": {
+            "bChargedToNoise": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-06",
+      "name": "指定冰笋单发碎锁与解锁标志",
+      "bay": 3,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -300,
+          -170,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "P.FireSolidSlug",
+          "BrittleIceLock"
+        ],
+        [
+          "sample"
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "BrittleIceLock",
+          "equals": {
+            "bIsShattered": true,
+            "bUnlocked": true
+          }
+        },
+        {
+          "after": 2,
+          "target": "P",
+          "equals": {
+            "SlugAmmo": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-07",
+      "name": "静止检测（300 与 200 cm）、响铃与修剪结束",
+      "bay": 4,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          150,
+          500,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "Enemy_Arborist.CanArboristDetectPlayer",
+          "P"
+        ],
+        [
+          "placeFeet",
+          "P",
+          250,
+          500,
+          0,
+          0
+        ],
+        [
+          "Enemy_Arborist.CanArboristDetectPlayer",
+          "P"
+        ],
+        [
+          "P.FireSolidSlug",
+          "FrostChime"
+        ],
+        [
+          "Enemy_Arborist.CanArboristDetectPlayer",
+          "P"
+        ],
+        [
+          "wait",
+          9.3
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "Enemy_Arborist",
+          "equals": {
+            "$return": false
+          }
+        },
+        {
+          "after": 3,
+          "target": "Enemy_Arborist",
+          "equals": {
+            "$return": true
+          }
+        },
+        {
+          "after": 4,
+          "target": "Enemy_Arborist",
+          "equals": {
+            "bIsPruningChime": true
+          }
+        },
+        {
+          "after": 5,
+          "target": "Enemy_Arborist",
+          "equals": {
+            "$return": false
+          }
+        },
+        {
+          "after": 6,
+          "target": "Enemy_Arborist",
+          "equals": {
+            "bIsPruningChime": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-08",
+      "name": "总压 10 Bar、通暖与扇面泄压（独立初始 5 格）",
+      "bay": 5,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -260,
+          1500,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "sample"
+        ],
+        [
+          "ThermalPurgeVent.TriggerSteamPurge"
+        ],
+        [
+          "sample"
+        ],
+        [
+          "WorldHeatManager.IgniteBoiler",
+          10
+        ],
+        [
+          "sample"
+        ],
+        [
+          "ThermalPurgeVent.TriggerSteamPurge"
+        ],
+        [
+          "sample"
+        ],
+        [
+          "sample"
+        ],
+        [
+          "wait",
+          15.3
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "WorldHeatManager",
+          "equals": {
+            "SteamPressureBar": 0,
+            "bBoilerIgnited": false
+          }
+        },
+        {
+          "after": 2,
+          "target": "ThermalPurgeVent",
+          "equals": {
+            "bPressurized": false,
+            "$return": false
+          }
+        },
+        {
+          "after": 3,
+          "target": "Enemy_Caisson3Layer_NearVent",
+          "equals": {
+            "FrostArmorLayers": 3
+          }
+        },
+        {
+          "after": 4,
+          "target": "WorldHeatManager",
+          "equals": {
+            "SteamPressureBar": 10,
+            "bBoilerIgnited": true,
+            "bInterlock2_EastBoiler": true
+          }
+        },
+        {
+          "after": 5,
+          "target": "Enemy_DormantFrozenHusk",
+          "equals": {
+            "bDormantFrozen": false
+          }
+        },
+        {
+          "after": 6,
+          "target": "ThermalPurgeVent",
+          "equals": {
+            "bPressurized": true,
+            "bCoolingDown": true,
+            "$return": true
+          }
+        },
+        {
+          "after": 7,
+          "target": "Enemy_Caisson3Layer_NearVent",
+          "equals": {
+            "FrostArmorLayers": 0,
+            "bIsStaggered": true
+          }
+        },
+        {
+          "after": 8,
+          "target": "P",
+          "equals": {
+            "PromethiumFuel": 5
+          }
+        },
+        {
+          "after": 9,
+          "target": "ThermalPurgeVent",
+          "equals": {
+            "bCoolingDown": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-09",
+      "name": "单层甲落闸与白雾双门（独立初始 5 格）",
+      "bay": 6,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -480,
+          2500,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "BlastBulkhead.PullBulkheadLever"
+        ],
+        [
+          "wait",
+          0.8
+        ],
+        [
+          "sample"
+        ],
+        [
+          "sample"
+        ],
+        [
+          "wait",
+          12.2
+        ],
+        [
+          "placeFeet",
+          "P",
+          350,
+          2500,
+          0,
+          0
+        ],
+        [
+          "P.InteractNearest"
+        ],
+        [
+          "wait",
+          3.8
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "BlastBulkhead",
+          "equals": {
+            "bIsClosed": false
+          }
+        },
+        {
+          "after": 2,
+          "target": "BlastBulkhead",
+          "equals": {
+            "bIsClosed": true
+          }
+        },
+        {
+          "after": 3,
+          "target": "Enemy_UnderBulkhead",
+          "equals": {
+            "FrostArmorLayers": 0,
+            "bKnockedDown": true
+          }
+        },
+        {
+          "after": 4,
+          "target": "P",
+          "equals": {
+            "PromethiumFuel": 5
+          }
+        },
+        {
+          "after": 5,
+          "target": "BlastBulkhead",
+          "equals": {
+            "bIsClosed": false
+          }
+        },
+        {
+          "after": 7,
+          "target": "DecontamAirlock",
+          "equals": {
+            "bWhiteMistActive": true,
+            "bEntryLocked": true,
+            "bExitLocked": true
+          }
+        },
+        {
+          "after": 8,
+          "target": "DecontamAirlock",
+          "equals": {
+            "bWhiteMistActive": false,
+            "bExitLocked": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "M1-10",
+      "name": "三路联锁注入、撤销与门阻挡状态（III 对应 N04）",
+      "bay": 5,
+      "setup_calls": [
+        [
+          "freshPIE"
+        ],
+        [
+          "placeFeet",
+          "P",
+          -350,
+          1200,
+          0,
+          0
+        ],
+        [
+          "settle"
+        ]
+      ],
+      "action_calls": [
+        [
+          "WorldHeatManager.SetInterlockState",
+          1,
+          true
+        ],
+        [
+          "WorldHeatManager.SetInterlockState",
+          2,
+          true
+        ],
+        [
+          "WorldHeatManager.SetInterlockState",
+          3,
+          true
+        ],
+        [
+          "WorldHeatManager.SetInterlockState",
+          1,
+          false
+        ]
+      ],
+      "expected_properties": [
+        {
+          "after": 1,
+          "target": "WorldHeatManager",
+          "equals": {
+            "bMasterBlastGateUnlocked": false,
+            "bGateBlocking": true,
+            "bInterlock1_WestAstrolabe": true
+          }
+        },
+        {
+          "after": 2,
+          "target": "WorldHeatManager",
+          "equals": {
+            "bMasterBlastGateUnlocked": false,
+            "bGateBlocking": true,
+            "bInterlock2_EastBoiler": true
+          }
+        },
+        {
+          "after": 3,
+          "target": "WorldHeatManager",
+          "equals": {
+            "bMasterBlastGateUnlocked": true,
+            "bGateBlocking": false,
+            "bInterlock3_SubSanctuary": true
+          }
+        },
+        {
+          "after": 4,
+          "target": "WorldHeatManager",
+          "equals": {
+            "bMasterBlastGateUnlocked": false,
+            "bGateBlocking": true,
+            "bInterlock1_WestAstrolabe": false
+          }
+        }
+      ]
+    }
+  ]
+}
